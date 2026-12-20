@@ -353,9 +353,8 @@
      ========================================================= */
   #boot { display: none; position: fixed; inset: 0; z-index: 300; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
     padding: 0; background: radial-gradient(ellipse at 50% 40%, rgba(255,158,27,.10), transparent 60%), #07080b; cursor: pointer; }
-  html.booting #boot { display: flex; animation: bootSafety .6s ease 4.6s forwards; }
+  html.booting #boot { display: flex; }
   html.booting body { overflow: hidden; }
-  @keyframes bootSafety { to { opacity: 0; visibility: hidden; } }
   #boot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #boot .skip { position: absolute; right: max(16px, 4vw); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; color: var(--muted);
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
@@ -385,7 +384,8 @@
   (function () {
     try {
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced && !sessionStorage.getItem('pvgBooted')) document.documentElement.classList.add('booting');
+      var replay = /[?&]intro\b/.test(location.search);
+      if (!reduced && (replay || !sessionStorage.getItem('pvgBooted'))) document.documentElement.classList.add('booting');
     } catch (e) {}
   })();
 </script>
@@ -870,12 +870,12 @@
     }
 
     function subLines() {
-      const fs = Math.min(W * 0.03, 22);
+      const fs = Math.min(W * 0.034, 26);
       const font = '500 ' + fs + 'px ' + MONO;
       const text = 'DEPOSITARY OFFICER · CORK, IE';
       ctx.font = font;
       const w = ctx.measureText(text).width;
-      return [{ text: text, x: (W - w) / 2, y: H / 2, font: font, color: MUTED, step: Math.max(2, Math.round(fs / 12)) }];
+      return [{ text: text, x: (W - w) / 2, y: H / 2, font: font, color: TEXT, step: Math.max(2, Math.round(fs / 13)) }];
     }
 
     function sample(list) {
@@ -916,8 +916,8 @@
         } else {
           p.tx = Math.random() * W; p.ty = -40; p.on = 0;
         }
-        p.d = now + Math.random() * 0.6;
-        p.u = 1.0 + Math.random() * 0.6;
+        p.d = now + Math.random() * 0.4;
+        p.u = 0.9 + Math.random() * 0.4;
       }
     }
 
@@ -971,14 +971,14 @@
 
     function loop() {
       const now = clock();
-      if (stage === 'name' && now > 2.2) {
+      if (stage === 'name' && now > 3.2) {
         scatter(now);
         stage = 'scatter';
-        nextAt = now + 0.9;
+        nextAt = now + 0.8;
       } else if (stage === 'scatter' && now > nextAt) {
         setTargets(sample(subLines()), now);
         stage = 'sub';
-        nextAt = now + 1.6;
+        nextAt = now + 2.2;
       } else if (stage === 'sub' && now > nextAt) {
         finish();
         return;
@@ -1007,6 +1007,7 @@
     });
 
     window.addEventListener('resize', fit);
+    setTimeout(finish, 12000);
     boot.addEventListener('click', finish);
     document.addEventListener('keydown', function onKey() { finish(); document.removeEventListener('keydown', onKey); });
   })();
