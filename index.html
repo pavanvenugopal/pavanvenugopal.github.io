@@ -352,19 +352,11 @@
      Plays once per visit, skippable, off for reduced motion.
      ========================================================= */
   #boot { display: none; position: fixed; inset: 0; z-index: 300; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
-    padding: 24px max(16px, 4vw); background: radial-gradient(ellipse at 50% 40%, rgba(255,158,27,.10), transparent 60%), #07080b; cursor: pointer; }
+    padding: 0; background: radial-gradient(ellipse at 50% 40%, rgba(255,158,27,.10), transparent 60%), #07080b; cursor: pointer; }
   html.booting #boot { display: flex; animation: bootSafety .6s ease 4.6s forwards; }
   html.booting body { overflow: hidden; }
   @keyframes bootSafety { to { opacity: 0; visibility: hidden; } }
-  #boot .log { font-family: var(--mono); font-size: clamp(11.5px, 1.6vw, 13.5px); color: var(--muted); width: min(600px, 100%); min-height: 9.5em; line-height: 1.75; }
-  #boot .bl { opacity: 0; transform: translateY(4px); animation: blIn .22s ease forwards; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #boot .bl .ok { color: var(--green); } #boot .bl .am { color: var(--amber); } #boot .bl .dim { color: var(--faint); }
-  @keyframes blIn { to { opacity: 1; transform: none; } }
-  #boot .bname { font-family: var(--mono); font-weight: 600; font-size: clamp(30px, 7vw, 76px); letter-spacing: -0.02em; color: var(--text); text-align: center; line-height: 1;
-    opacity: 0; filter: blur(14px); transform: scale(.96); transition: opacity .55s ease, filter .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
-    text-shadow: 0 0 50px rgba(255,158,27,.25); }
-  #boot .bname .amber { color: var(--amber); }
-  #boot.named .bname { opacity: 1; filter: none; transform: none; }
+  #boot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #boot .skip { position: absolute; right: max(16px, 4vw); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; color: var(--muted);
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
   #boot .skip:hover { color: var(--amber); border-color: rgba(255,158,27,.5); }
@@ -403,8 +395,7 @@
 <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <div id="boot" aria-hidden="true">
-  <div class="log" id="bootLog"></div>
-  <div class="bname">PAVAN VENU GOPAL<span class="amber">.</span></div>
+  <canvas id="bootCanvas"></canvas>
   <button class="skip" id="bootSkip" type="button">SKIP &rsaquo;</button>
 </div>
 
@@ -840,47 +831,182 @@
   siuu.addEventListener('click', () => { sc++; siuuCount.textContent = sc; toast(lines[Math.min(sc-1, lines.length-1)]); });
   function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
 
-  // Opening: terminal boot sequence, then the glass settles in
+  // Opening: particles drift together to form the name, then the site enters
   (function () {
     const html = document.documentElement;
     const boot = document.getElementById('boot');
+    const cvs = document.getElementById('bootCanvas');
+    const ctx = cvs.getContext('2d');
+    const cs = getComputedStyle(html);
+    const TEXT = cs.getPropertyValue('--text').trim() || '#e6e7ea';
+    const AMBER = cs.getPropertyValue('--amber').trim() || '#ff9e1b';
+    const MUTED = cs.getPropertyValue('--muted').trim() || '#8b8f9a';
+    const MONO = cs.getPropertyValue('--mono').trim() || 'monospace';
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 1, H = 1, parts = [], T0 = 0, stage = 'idle', nextAt = 0, raf = 0, finished = false;
+    const clock = () => (performance.now() - T0) / 1000;
+    const ease = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function fit() {
+      const r = boot.getBoundingClientRect();
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+
+    function nameLines() {
+      const fs = Math.min(W * 0.075, 84);
+      const font = '600 ' + fs + 'px ' + MONO;
+      const step = Math.max(2, Math.round(fs / 24));
+      ctx.font = font;
+      const w = ctx.measureText('PAVAN VENU GOPAL').width;
+      const pw = ctx.measureText('.').width;
+      const x0 = (W - (w + pw)) / 2;
+      return [
+        { text: 'PAVAN VENU GOPAL', x: x0, y: H / 2, font: font, color: TEXT, step: step },
+        { text: '.', x: x0 + w, y: H / 2, font: font, color: AMBER, step: step }
+      ];
+    }
+
+    function subLines() {
+      const fs = Math.min(W * 0.03, 22);
+      const font = '500 ' + fs + 'px ' + MONO;
+      const text = 'DEPOSITARY OFFICER · CORK, IE';
+      ctx.font = font;
+      const w = ctx.measureText(text).width;
+      return [{ text: text, x: (W - w) / 2, y: H / 2, font: font, color: MUTED, step: Math.max(2, Math.round(fs / 12)) }];
+    }
+
+    function sample(list) {
+      const off = document.createElement('canvas');
+      off.width = Math.round(W); off.height = Math.round(H);
+      const o = off.getContext('2d', { willReadFrequently: true });
+      const pts = [];
+      list.forEach(function (L) {
+        o.clearRect(0, 0, off.width, off.height);
+        o.font = L.font; o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillStyle = '#000';
+        o.fillText(L.text, L.x, L.y);
+        const px = o.getImageData(0, 0, off.width, off.height).data;
+        const w = off.width, h = off.height, s = L.step;
+        for (let y = 0; y < h; y += s) {
+          for (let x = 0; x < w; x += s) {
+            if (px[(y * w + x) * 4 + 3] > 128) pts.push({ x: x, y: y, c: L.color, r: 0.5 + s * 0.28 });
+          }
+        }
+      });
+      return pts;
+    }
+
+    function setTargets(pts, now) {
+      for (let i = pts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = pts[i]; pts[i] = pts[j]; pts[j] = t;
+      }
+      const n = pts.length;
+      while (parts.length < n) {
+        parts.push({ x: Math.random() * W, y: Math.random() * H, a: 0, seed: Math.random() * 6.28, r: 1, c: TEXT });
+      }
+      for (let k = 0; k < parts.length; k++) {
+        const p = parts[k];
+        p.sx = p.x; p.sy = p.y;
+        if (k < n) {
+          p.tx = pts[k].x; p.ty = pts[k].y; p.c = pts[k].c; p.on = 1;
+          p.r = pts[k].r * (0.85 + Math.random() * 0.3);
+        } else {
+          p.tx = Math.random() * W; p.ty = -40; p.on = 0;
+        }
+        p.d = now + Math.random() * 0.6;
+        p.u = 1.0 + Math.random() * 0.6;
+      }
+    }
+
+    function scatter(now) {
+      for (let k = 0; k < parts.length; k++) {
+        const p = parts[k];
+        if (!p.on) continue;
+        p.sx = p.x; p.sy = p.y;
+        p.tx = p.x + (Math.random() - 0.5) * W * 0.9;
+        p.ty = p.y + (Math.random() - 0.5) * H * 0.9;
+        p.d = now; p.u = 0.9 + Math.random() * 0.3;
+      }
+    }
+
+    function draw(now) {
+      ctx.clearRect(0, 0, W, H);
+      for (let k = 0; k < parts.length; k++) {
+        const p = parts[k];
+        const t = clamp((now - p.d) / p.u, 0, 1);
+        const e = ease(t);
+        p.x = p.sx + (p.tx - p.sx) * e;
+        p.y = p.sy + (p.ty - p.sy) * e;
+        const wob = (1 - e) * 5;
+        const x = p.x + Math.sin(now * 2.6 + p.seed) * wob;
+        const y = p.y + Math.cos(now * 2.2 + p.seed) * wob;
+        p.a += ((p.on ? 1 : 0) - p.a) * 0.12;
+        if (p.a < 0.02) continue;
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(x, y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     function enter() {
       html.classList.remove('booting');
       html.classList.add('enter');
       setTimeout(startTyping, 450);
     }
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(raf);
+      boot.classList.add('lift');
+      setTimeout(enter, 280);
+      setTimeout(function () { boot.remove(); }, 700);
+    }
+
+    function loop() {
+      const now = clock();
+      if (stage === 'name' && now > 2.2) {
+        scatter(now);
+        stage = 'scatter';
+        nextAt = now + 0.9;
+      } else if (stage === 'scatter' && now > nextAt) {
+        setTargets(sample(subLines()), now);
+        stage = 'sub';
+        nextAt = now + 1.6;
+      } else if (stage === 'sub' && now > nextAt) {
+        finish();
+        return;
+      }
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+
     if (!html.classList.contains('booting')) { if (boot) boot.remove(); enter(); return; }
     try { sessionStorage.setItem('pvgBooted', '1'); } catch (e) {}
 
-    const lines = [
-      '<span class="am">PVG TERMINAL</span> <span class="dim">v2.6 · CORK, IE · ' + new Date().toTimeString().slice(0,5) + ' GMT</span>',
-      '&gt; LOADING POSITIONS <span class="dim">.............</span> <span class="ok">OK</span>',
-      '&gt; RECONCILING LEDGER <span class="dim">............</span> <span class="ok">0 BREAKS</span>',
-      '&gt; PRICING NG:LN WACC <span class="dim">............</span> <span class="am">6.05%</span>',
-      '&gt; RUNNING 1,000 SIMULATIONS <span class="dim">.....</span> <span class="ok">DONE</span>',
-      '&gt; AUTHENTICATING USER <span class="dim">...........</span> <span class="ok">VERIFIED</span>'
-    ];
-    const log = document.getElementById('bootLog');
-    let i = 0, done = false;
-    function finish() {
-      if (done) return; done = true;
-      boot.classList.add('named', 'lift');
-      setTimeout(enter, 280);
-      setTimeout(() => boot.remove(), 700);
-    }
-    function next() {
-      if (done) return;
-      if (i < lines.length) {
-        const row = document.createElement('div');
-        row.className = 'bl'; row.innerHTML = lines[i++];
-        log.appendChild(row);
-        setTimeout(next, 200);
-      } else {
-        boot.classList.add('named');
-        setTimeout(finish, 900);
-      }
-    }
-    setTimeout(next, 180);
+    fit();
+    const fontsReady = (document.fonts && document.fonts.load)
+      ? Promise.race([
+          document.fonts.load('600 40px "IBM Plex Mono"').catch(function () {}),
+          new Promise(function (res) { setTimeout(res, 1200); })
+        ])
+      : Promise.resolve();
+    fontsReady.then(function () {
+      if (finished) return;
+      fit();
+      T0 = performance.now();
+      setTargets(sample(nameLines()), 0);
+      stage = 'name';
+      raf = requestAnimationFrame(loop);
+    });
+
+    window.addEventListener('resize', fit);
     boot.addEventListener('click', finish);
     document.addEventListener('keydown', function onKey() { finish(); document.removeEventListener('keydown', onKey); });
   })();
