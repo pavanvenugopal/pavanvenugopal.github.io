@@ -92,20 +92,6 @@
   .metric::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--amber); border-radius: 2px; }
   .metric .n { font-family: var(--mono); font-size: 30px; font-weight: 600; color: var(--amber); }
   .metric .l { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
-  .readout { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); overflow: hidden; }
-  .rc { padding: 24px 24px 22px; border-right: 1px solid var(--line); min-width: 0; }
-  .rc:last-child { border-right: none; }
-  .rc .n { font-family: var(--mono); font-size: 36px; font-weight: 500; color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .rc .l { margin-top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
-  .rc .l::before { content: '\25B8  '; color: var(--amber); }
-  @media (max-width: 680px) {
-    .readout { grid-template-columns: 1fr 1fr; }
-    .rc { padding: 18px 16px; }
-    .rc .n { font-size: 28px; }
-    .rc:nth-child(2n) { border-right: none; }
-    .rc:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  }
-
   section { padding: 70px 0; }
   .sec-head { margin-bottom: 32px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
   .sec-head .fkey { font-family: var(--mono); font-size: 12px; color: #000; background: var(--amber); padding: 3px 9px; border-radius: 3px; font-weight: 600; }
@@ -138,6 +124,7 @@
   .pos-row .stat-dot { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
   .pos-row .stat-dot.active { color: var(--green); } .pos-row .stat-dot.active .d { animation: pulse 2s ease infinite; }
   .pos-row .stat-dot.prior { color: var(--amber); }
+  .pos-row .stat-dot.edu { color: var(--blue); }
   .pos-row .emp { font-family: var(--mono); color: var(--amber); font-size: 14px; font-weight: 500; }
   .pos-row .mandate { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
   .pos-row .tenure { font-family: var(--mono); text-align: right; font-size: 13px; }
@@ -453,26 +440,19 @@
     <a href="#experience" class="btn btn-amber">F2 &middot; VIEW EXPERIENCE</a>
     <a href="Pavan_VenuGopal_CV.pdf" download class="btn">DOWNLOAD CV</a>
   </div>
-  <div class="readout">
-    <div class="rc reveal"><div class="n" data-count="196">0</div><div class="l">BONDS ANALYSED</div></div>
-    <div class="rc reveal"><div class="n" data-count="1000">0</div><div class="l">MONTE CARLO SIMS</div></div>
-    <div class="rc reveal"><div class="n" data-count="3">0</div><div class="l">VALUATIONS, 1 STOCK</div></div>
-    <div class="rc reveal"><div class="n" data-prefix="€" data-count="99" data-suffix="bn">€0</div><div class="l">INVESTED CAPITAL MODELLED</div></div>
-  </div>
-  </div>
 </div></header>
 
 <section id="experience"><div class="wrap">
   <div class="sec-head reveal">
     <span class="fkey">F2</span>
-    <h2 class="mono">POSITIONS // EXPERIENCE</h2>
-    <p class="desc">Live and prior roles. The real jobs behind the models — click any row for the full mandate.</p>
+    <h2 class="mono">ROADMAP // EDUCATION &amp; CAREER</h2>
+    <p class="desc">Education and roles in the order they happened. Select any stop for the full detail.</p>
   </div>
   <div class="pos-table reveal">
     <div class="pos-hdr"><span>POSITION</span><span>MANDATE</span><span>TENURE</span></div>
     <div id="posTable"></div>
   </div>
-</div></section>
+  </div></section>
 
 <section id="work"><div class="wrap">
   <div class="sec-head reveal">
@@ -725,9 +705,10 @@
     `<span class="item"><span class="sym">${s}</span> <b>${v}</b> <span class="${a==='▲'?'green':'amber'}">${a}</span></span>`).join('');
   document.getElementById('tickTrack').innerHTML = tick + tick;
 
-  // Positions blotter
+  // Timeline: education and roles, oldest first (roles come from POSITIONS)
+  const TIMELINE = [POSITIONS[0], POSITIONS[1], [{"status": "edu", "statusLabel": "● EDUCATION", "role": "B.Com", "emp": "Accountancy &amp; Finance", "mandate": "Majored in accountancy and finance", "dates": "", "loc": "Bangalore, India", "syn": "The starting point: a Bachelor of Commerce, majoring in accountancy and finance.", "title": "B.Com, Accountancy and Finance", "headSym": "B.COM", "headEx": "Bangalore, India", "build": ["Majored in accountancy and finance, the base for the work that followed."], "chips": [], "credits": "", "request": "Requesting details on your B.Com"}, {"status": "edu", "statusLabel": "● EDUCATION", "role": "MSc Finance", "emp": "Corporate Finance", "mandate": "University College Cork, Grade 2:1", "dates": "2025", "loc": "Cork, Ireland", "syn": "MSc Finance, majoring in Corporate Finance. The thesis benchmarks the global Beauty &amp; Personal Care industry.", "title": "MSc Finance, majoring in Corporate Finance", "headSym": "UCC", "headEx": "University College Cork", "build": ["Moved from India to Cork for the programme.", "Thesis: benchmarking study of the global Beauty & Personal Care industry, 30 companies, EV/EBITDA and ESG comparables."], "chips": [], "credits": "", "request": "Requesting details on your MSc Finance"}][1], POSITIONS[2], [{"status": "edu", "statusLabel": "● EDUCATION", "role": "B.Com", "emp": "Accountancy &amp; Finance", "mandate": "Majored in accountancy and finance", "dates": "", "loc": "Bangalore, India", "syn": "The starting point: a Bachelor of Commerce, majoring in accountancy and finance.", "title": "B.Com, Accountancy and Finance", "headSym": "B.COM", "headEx": "Bangalore, India", "build": ["Majored in accountancy and finance, the base for the work that followed."], "chips": [], "credits": "", "request": "Requesting details on your B.Com"}, {"status": "edu", "statusLabel": "● EDUCATION", "role": "MSc Finance", "emp": "Corporate Finance", "mandate": "University College Cork, Grade 2:1", "dates": "2025", "loc": "Cork, Ireland", "syn": "MSc Finance, majoring in Corporate Finance. The thesis benchmarks the global Beauty &amp; Personal Care industry.", "title": "MSc Finance, majoring in Corporate Finance", "headSym": "UCC", "headEx": "University College Cork", "build": ["Moved from India to Cork for the programme.", "Thesis: benchmarking study of the global Beauty & Personal Care industry, 30 companies, EV/EBITDA and ESG comparables."], "chips": [], "credits": "", "request": "Requesting details on your MSc Finance"}][0]];
   const posTbl = document.getElementById('posTable');
-  POSITIONS.forEach((p, i) => {
+  TIMELINE.forEach((p) => {
     const r = document.createElement('div');
     r.className = 'pos-row';
     r.tabIndex = 0;
@@ -739,7 +720,7 @@
       <div><div class="emp">${p.emp}</div><div class="mandate">${p.mandate}</div></div>
       <div class="tenure"><div class="dt">${p.dates}</div><div class="loc">${p.loc}</div></div>
       <div class="peek"><span>${p.syn.split('—')[0].split(':').slice(1).join(':').trim() || p.syn} <span class="hint">▸ click for full readout</span></span></div>`;
-    const open = () => openItem({ headSym: p.emp, headEx: p.role, title: p.role, ...p });
+    const open = () => openItem({ headSym: p.headSym || p.emp, headEx: p.headEx || p.role, title: p.title || p.role, ...p });
     r.addEventListener('click', open);
     r.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); open(); } });
     posTbl.appendChild(r);
@@ -766,8 +747,9 @@
   // Detail overlay (shared by positions + securities)
   const overlay = document.getElementById('overlay'), box = document.getElementById('detailBox');
   function openItem(o) {
-    const isRole = !!o.status;
-    const buildLabel = isRole ? 'Responsibilities' : 'The build';
+    const isRole = o.status === 'active' || o.status === 'prior';
+    const isEdu = o.status === 'edu';
+    const buildLabel = isRole ? 'Responsibilities' : (isEdu ? 'Highlights' : 'The build');
     const numLabel = isRole ? 'The highlights' : 'The numbers';
     const cta = isRole ? 'REQUEST DETAILS' : 'REQUEST FILE';
     box.innerHTML = `
@@ -780,10 +762,9 @@
         <p class="syn">${o.syn}</p>
         <h4>${buildLabel}</h4>
         <ul>${o.build.map(b=>`<li>${b}</li>`).join('')}</ul>
-        <h4>${numLabel}</h4>
-        <div class="chips">${o.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
-        <p class="credits">${o.credits}</p>
-        <div class="request"><a class="btn btn-amber" href="mailto:pavanvgopal06@gmail.com?subject=${encodeURIComponent(o.request)}">${cta}</a></div>
+        ${o.chips && o.chips.length ? `<h4>${numLabel}</h4><div class="chips">${o.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>` : ''}
+        ${o.credits ? `<p class="credits">${o.credits}</p>` : ''}
+        ${isEdu ? '' : `<div class="request"><a class="btn btn-amber" href="mailto:pavanvgopal06@gmail.com?subject=${encodeURIComponent(o.request)}">${cta}</a></div>`}
       </div>`;
     box.querySelector('.close').addEventListener('click', closeDetail);
     overlay.classList.add('open'); document.body.style.overflow = 'hidden';
