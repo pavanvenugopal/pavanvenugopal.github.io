@@ -1,0 +1,216 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Pavan Venu Gopal</title>
+<meta name="claude:search" content="Under construction landing page for Pavan Venu Gopal, a finance professional in Cork working in fund accounting and depositary services. Shows a short notice that the portfolio site is being rebuilt, with a contact email that can be copied. Also called a coming soon page or holding page.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one centred column, a quiet top label, a large name, a progress line, a contact line. */
+:root {
+  --bg: #f4f2ec;
+  --fg: #17191c;
+  --muted: #5d636c;
+  --rule: #d6d2c7;
+  --accent: #9a6410;
+  --track: #e2ddd0;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1114;
+    --fg: #ebe8e1;
+    --muted: #9298a1;
+    --rule: #2a3037;
+    --accent: #e3ad52;
+    --track: #1d2328;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1114;
+  --fg: #ebe8e1;
+  --muted: #9298a1;
+  --rule: #2a3037;
+  --accent: #e3ad52;
+  --track: #1d2328;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--display);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: 0;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wrap {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-block: clamp(32px, 9vh, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  min-width: 0;
+}
+.label {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+
+h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(40px, 9vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+.lede {
+  font-size: clamp(18px, 2.4vw, 21px);
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.track {
+  height: 2px;
+  background: var(--track);
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.track span {
+  position: absolute; inset: 0 auto 0 0;
+  width: 38%;
+  background: var(--accent);
+  animation: run 3.6s ease-in-out infinite;
+}
+@keyframes run {
+  0% { transform: translateX(-100%) }
+  100% { transform: translateX(270%) }
+}
+
+.contact {
+  border-top: 1px solid var(--rule);
+  padding-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  justify-content: space-between;
+}
+.contact small {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 4px;
+}
+.mail {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--fg);
+  word-break: break-all;
+  min-width: 0;
+}
+button {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+footer {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  padding-block: 20px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot, .track span { animation: none; }
+  .track span { width: 100%; opacity: .35; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="label"><span class="dot" aria-hidden="true"></span>Under construction</p>
+  <h1>Pavan Venu Gopal</h1>
+  <p class="lede">Fund accounting, depositary services and private markets. The portfolio is being rebuilt, and it will be back with a fuller picture of the work.</p>
+  <div class="track" aria-hidden="true"><span></span></div>
+  <div class="contact">
+    <div>
+      <small>Get in touch</small>
+      <span class="mail" id="mail">pavanvgopal06@gmail.com</span>
+    </div>
+    <button type="button" id="copy">Copy email</button>
+  </div>
+</main>
+<footer>&copy; Pavan Venu Gopal</footer>
+<script>
+(function () {
+  var btn = document.getElementById('copy');
+  var mail = document.getElementById('mail').textContent;
+  btn.addEventListener('click', function () {
+    var done = function (ok) {
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      setTimeout(function () { btn.textContent = 'Copy email'; }, 1800);
+    };
+    try {
+      navigator.clipboard.writeText(mail).then(function () { done(true); }, function () { done(false); });
+    } catch (e) {
+      done(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
+</body></html>
