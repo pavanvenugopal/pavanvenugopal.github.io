@@ -378,11 +378,10 @@
   #boot .skip { position: absolute; right: max(16px, 4vw); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; color: var(--muted);
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
   #boot .skip:hover { color: var(--amber); border-color: rgba(255,158,27,.5); }
-  #boot.out { animation: ldOut .6s ease forwards; pointer-events: none; }
+  #boot.out { animation: ldOut .8s ease forwards; pointer-events: none; }
   @keyframes ldOut {
-    0%   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-    35%  { transform: translate3d(-6px, 0, 0); clip-path: inset(22% 0 40% 0); }
-    100% { opacity: 0; transform: translate3d(-6px, 0, 0); clip-path: inset(0 0 100% 0); }
+    from { opacity: 1; }
+    to   { opacity: 0; }
   }
   }
 
@@ -922,7 +921,7 @@
     function finish() {
       finished = true;
       boot.classList.add('out');
-      setTimeout(assemble, 520);
+      setTimeout(assemble, 800);
     }
 
     function assemble() {
