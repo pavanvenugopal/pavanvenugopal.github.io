@@ -358,27 +358,14 @@
   #boot::before { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
   #boot .pct { font-family: var(--mono); font-weight: 600; font-size: clamp(40px, 7vw, 64px); letter-spacing: -0.02em; color: var(--text);
-    font-variant-numeric: tabular-nums; text-shadow: 2px 0 rgba(77,159,255,.55), -2px 0 rgba(255,158,27,.55);
-    animation: pctJit 4s ease-in-out infinite; }
+    font-variant-numeric: tabular-nums; text-shadow: 2px 0 rgba(77,159,255,.55), -2px 0 rgba(255,158,27,.55); }
   #boot .pct small { font-size: .4em; margin-left: 4px; color: var(--amber); text-shadow: none; }
-  @keyframes pctJit {
-    0%, 86%, 100% { transform: none; }
-    88% { transform: translate3d(-2px, 0, 0); }
-    90% { transform: translate3d(3px, 0, 0); }
-    92% { transform: translate3d(-1px, 0, 0); }
-  }
   #boot .bar { position: relative; width: min(460px, 78vw); height: 18px; padding: 3px; background: #000;
     border: 1px solid rgba(255,158,27,.4); box-shadow: 0 0 24px rgba(255,158,27,.14), inset 0 0 12px rgba(0,0,0,.8);
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-    animation: barJit 4s ease-in-out infinite; overflow: hidden; }
+    overflow: hidden; }
   #boot .bar::after { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent); transform: translateX(-100%); animation: barSweep 1.8s linear infinite; }
-  @keyframes barJit {
-    0%, 86%, 100% { transform: none; }
-    88% { transform: translate3d(-4px, 0, 0) skewX(-6deg); }
-    90% { transform: translate3d(5px, 0, 0) skewX(3deg); }
-    92% { transform: translate3d(-1px, 0, 0); }
-  }
   @keyframes barSweep { to { transform: translateX(100%); } }
   #boot .fill { position: relative; height: 100%; width: 0%;
     background: repeating-linear-gradient(90deg, var(--amber) 0 7px, transparent 7px 10px), linear-gradient(90deg, rgba(255,158,27,.2), var(--amber));
@@ -394,21 +381,37 @@
   #boot.out { animation: ldOut .6s ease forwards; pointer-events: none; }
   @keyframes ldOut {
     0%   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-    30%  { transform: translate3d(-8px, 0, 0); clip-path: inset(18% 0 42% 0); }
-    55%  { transform: translate3d(6px, 0, 0) skewX(-1.5deg); clip-path: inset(46% 0 14% 0); }
-    100% { opacity: 0; transform: scale(1.02); clip-path: inset(0 0 100% 0); }
+    35%  { transform: translate3d(-6px, 0, 0); clip-path: inset(22% 0 40% 0); }
+    100% { opacity: 0; transform: translate3d(-6px, 0, 0); clip-path: inset(0 0 100% 0); }
+  }
   }
 
-  /* Assembly: each part of the page glitches in from its own direction and settles into place. */
-  .asm { animation: asmIn .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; }
+  /* Assembly: each part glitches into place. Positions only step toward the final spot
+     (no overshoot, no back-and-forth), so the load-up reads as a glitch, not a bounce. */
+  .asm { animation: asmIn 1s linear var(--d, 0s) backwards; transition: none !important; }
+  .asm.asm-t { animation-name: asmText; }
   @keyframes asmIn {
-    0%   { opacity: 0; transform: translate3d(var(--ox), var(--oy), 0) skewX(var(--sk)); clip-path: inset(0 0 100% 0);
-           text-shadow: 3px 0 rgba(77,159,255,.7), -3px 0 rgba(255,158,27,.7); }
-    25%  { opacity: 1; transform: translate3d(calc(var(--ox) * -.35), calc(var(--oy) * .3), 0) skewX(calc(var(--sk) * -.5)); clip-path: inset(30% 0 35% 0);
-           text-shadow: -2px 0 rgba(77,159,255,.6), 2px 0 rgba(255,158,27,.6); }
-    50%  { opacity: 1; transform: translate3d(calc(var(--ox) * .12), 0, 0) skewX(0); clip-path: inset(8% 0 6% 0);
-           text-shadow: 1px 0 rgba(77,159,255,.35), -1px 0 rgba(255,158,27,.35); }
-    72%  { opacity: 1; transform: translate3d(2px, 0, 0); clip-path: inset(0 0 0 0); text-shadow: .5px 0 rgba(77,159,255,.2), -.5px 0 rgba(255,158,27,.2); }
+    0%   { opacity: 0; transform: translate3d(var(--ox), 0, 0); }
+    12%  { opacity: 1; transform: translate3d(var(--ox), 0, 0); }
+    17%  { opacity: .2; }
+    22%  { opacity: 1; transform: translate3d(calc(var(--ox) * .5), 0, 0); }
+    40%  { transform: translate3d(calc(var(--ox) * .5), 0, 0); }
+    46%  { transform: translate3d(calc(var(--ox) * .2), 0, 0); }
+    70%  { transform: translate3d(calc(var(--ox) * .2), 0, 0); }
+    76%  { transform: translate3d(0, 0, 0); }
+    100% { opacity: 1; transform: none; }
+  }
+  /* Text blocks also slice in with a clip and a short colour split, which ends before the settle. */
+  @keyframes asmText {
+    0%   { opacity: 0; transform: translate3d(var(--ox), 0, 0); clip-path: inset(0 0 100% 0); text-shadow: 3px 0 rgba(77,159,255,.7), -3px 0 rgba(255,158,27,.7); }
+    12%  { opacity: 1; transform: translate3d(var(--ox), 0, 0); clip-path: inset(0 0 60% 0); text-shadow: 3px 0 rgba(77,159,255,.7), -3px 0 rgba(255,158,27,.7); }
+    17%  { opacity: .2; }
+    22%  { opacity: 1; transform: translate3d(calc(var(--ox) * .5), 0, 0); clip-path: inset(0 0 25% 0); text-shadow: 2px 0 rgba(77,159,255,.55), -2px 0 rgba(255,158,27,.55); }
+    34%  { clip-path: inset(0 0 0 0); text-shadow: 1px 0 rgba(77,159,255,.3), -1px 0 rgba(255,158,27,.3); }
+    40%  { transform: translate3d(calc(var(--ox) * .5), 0, 0); }
+    46%  { transform: translate3d(calc(var(--ox) * .2), 0, 0); text-shadow: none; }
+    70%  { transform: translate3d(calc(var(--ox) * .2), 0, 0); }
+    76%  { transform: translate3d(0, 0, 0); }
     100% { opacity: 1; transform: none; clip-path: none; text-shadow: none; }
   }
 
@@ -934,12 +937,15 @@
         document.querySelectorAll(sel).forEach(function (el) { if (!seen.has(el)) { seen.add(el); list.push(el); } });
       });
       list.sort(function (a, b) { return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; });
+      const TEXT = ['.termbar', '.ticker', '.fkeys', '.hero .nameplate', '.hero h1', '.hero .sub', '.hero .cta-row', '.sec-head', 'footer'];
       list.forEach(function (el, i) {
-        el.style.setProperty('--d', (i * 0.07).toFixed(2) + 's');
-        el.style.setProperty('--ox', Math.round(Math.random() * 280 - 140) + 'px');
-        el.style.setProperty('--oy', Math.round(Math.random() * 60 - 30) + 'px');
-        el.style.setProperty('--sk', (Math.random() * 16 - 8).toFixed(1) + 'deg');
+        const isText = TEXT.some(function (sel) { return el.matches(sel); });
+        const range = isText ? 70 : 36;
+        const dir = i % 2 ? 1 : -1;
+        el.style.setProperty('--d', (i * 0.05).toFixed(2) + 's');
+        el.style.setProperty('--ox', (dir * (Math.round(range * (0.6 + Math.random() * 0.4)))) + 'px');
         el.classList.add('asm');
+        if (isText) el.classList.add('asm-t');
       });
       setTimeout(startTyping, 900);
     }
