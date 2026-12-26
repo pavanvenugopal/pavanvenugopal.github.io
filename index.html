@@ -370,12 +370,21 @@
   html.enter .termbar { animation: barIn .55s cubic-bezier(.2,.7,.2,1) both; }
   html.enter .ticker  { animation: barIn .55s cubic-bezier(.2,.7,.2,1) .06s both; }
   html.enter .fkeys   { animation: barIn .55s cubic-bezier(.2,.7,.2,1) .12s both; }
-  html.enter .hero .nameplate { animation: heroIn .9s cubic-bezier(.2,.7,.2,1) .15s both; }
-  html.enter .hero h1        { animation: heroIn .8s cubic-bezier(.2,.7,.2,1) .32s both; }
+  @keyframes glitchIn {
+    0%   { opacity: 0; transform: translate3d(0, 8px, 0); text-shadow: none; }
+    14%  { opacity: 1; transform: translate3d(-3px, 0, 0); text-shadow: 2px 0 rgba(77,159,255,.55), -2px 0 rgba(255,158,27,.55); }
+    28%  { transform: translate3d(2px, -1px, 0); text-shadow: -2px 0 rgba(77,159,255,.5), 2px 0 rgba(255,158,27,.5); }
+    44%  { transform: translate3d(-1px, 0, 0); text-shadow: 1px 0 rgba(77,159,255,.35), -1px 0 rgba(255,158,27,.35); }
+    64%  { transform: translate3d(.5px, 0, 0); text-shadow: .5px 0 rgba(77,159,255,.2), -.5px 0 rgba(255,158,27,.2); }
+    100% { opacity: 1; transform: none; text-shadow: none; }
+  }
+  html.enter .hero .nameplate { animation: glitchIn 1.1s cubic-bezier(.2,.7,.2,1) .15s both; }
+  html.enter .hero h1        { animation: glitchIn 1.2s cubic-bezier(.2,.7,.2,1) .4s both; }
   html.enter .hero .sub      { animation: heroIn .8s cubic-bezier(.2,.7,.2,1) .44s both; }
   html.enter .hero .cta-row  { animation: heroIn .8s cubic-bezier(.2,.7,.2,1) .56s both; }
   @media (prefers-reduced-motion: reduce) {
     html.enter .termbar, html.enter .ticker, html.enter .fkeys, html.enter .hero .nameplate, html.enter .hero h1, html.enter .hero .sub, html.enter .hero .cta-row { animation: none; }
+    html.enter .hero .nameplate, html.enter .hero h1 { text-shadow: none; }
     .metric, .pcard { transition: none; }
   }
 </style>
@@ -842,6 +851,10 @@
     const AMBER = cs.getPropertyValue('--amber').trim() || '#ff9e1b';
     const MUTED = cs.getPropertyValue('--muted').trim() || '#8b8f9a';
     const MONO = cs.getPropertyValue('--mono').trim() || 'monospace';
+    const BLUE = cs.getPropertyValue('--blue').trim() || '#4d9fff';
+    const AMBER_GHOST = AMBER;
+    const BURSTS = [1.1, 1.8, 2.5];
+    let subAt = 0, exitAt = 0;
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
     let W = 1, H = 1, parts = [], T0 = 0, stage = 'idle', nextAt = 0, raf = 0, finished = false;
     const clock = () => (performance.now() - T0) / 1000;
@@ -932,8 +945,27 @@
       }
     }
 
+    function glitchLevel(now) {
+      if (stage === 'exit') return 0.9;
+      if (stage !== 'sub') return 0;
+      const t = now - subAt;
+      let g = 0;
+      for (let i = 0; i < BURSTS.length; i++) {
+        const d = (t - BURSTS[i]) / 0.55;
+        if (d > 0 && d < 1) g = Math.max(g, Math.sin(d * Math.PI));
+      }
+      return g;
+    }
+
+    function dot(ctx2, x, y, r) {
+      ctx2.beginPath();
+      ctx2.arc(x, y, r, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+
     function draw(now) {
       ctx.clearRect(0, 0, W, H);
+      const g = glitchLevel(now);
       for (let k = 0; k < parts.length; k++) {
         const p = parts[k];
         const t = clamp((now - p.d) / p.u, 0, 1);
@@ -945,11 +977,30 @@
         const y = p.y + Math.cos(now * 2.2 + p.seed) * wob;
         p.a += ((p.on ? 1 : 0) - p.a) * 0.12;
         if (p.a < 0.02) continue;
-        ctx.globalAlpha = p.a;
-        ctx.fillStyle = p.c;
-        ctx.beginPath();
-        ctx.arc(x, y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (g > 0.01) {
+          // Slices shift sideways in bands; blue and amber ghosts split off either side.
+          const band = Math.floor(p.y / 9);
+          const dx = (Math.sin(band * 1.7 + now * 18) * 0.7 + Math.sin(band * 0.9 - now * 9) * 0.3) * 12 * g;
+          const sp = 1.5 + 2.5 * g;
+          ctx.globalAlpha = p.a * 0.7;
+          ctx.fillStyle = BLUE;
+          dot(ctx, x + dx - sp, y, p.r);
+          ctx.fillStyle = AMBER_GHOST;
+          dot(ctx, x + dx + sp, y, p.r);
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = p.c;
+          dot(ctx, x + dx, y, p.r);
+        } else {
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = p.c;
+          dot(ctx, x, y, p.r);
+        }
+      }
+      if (g > 0.02) {
+        // Faint scanlines drift down the layer while the glitch is active.
+        ctx.globalAlpha = 0.08 * g;
+        ctx.fillStyle = AMBER;
+        for (let y = (now * 30) % 4; y < H; y += 4) ctx.fillRect(0, y, W, 1);
       }
       ctx.globalAlpha = 1;
     }
@@ -960,13 +1011,20 @@
       setTimeout(startTyping, 450);
     }
 
-    function finish() {
+    function lift() {
       if (finished) return;
       finished = true;
       cancelAnimationFrame(raf);
       boot.classList.add('lift');
       setTimeout(enter, 280);
       setTimeout(function () { boot.remove(); }, 700);
+    }
+
+    function finish() {
+      if (finished || stage === 'exit') return;
+      if (stage !== 'sub') { lift(); return; }
+      stage = 'exit';
+      exitAt = clock();
     }
 
     function loop() {
@@ -978,9 +1036,12 @@
       } else if (stage === 'scatter' && now > nextAt) {
         setTargets(sample(subLines()), now);
         stage = 'sub';
-        nextAt = now + 2.2;
+        subAt = now + 0.9;
+        nextAt = now + 3.9;
       } else if (stage === 'sub' && now > nextAt) {
         finish();
+      } else if (stage === 'exit' && now - exitAt > 0.6) {
+        lift();
         return;
       }
       draw(now);
